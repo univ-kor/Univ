@@ -219,6 +219,10 @@ function rateOf(v) {
   if (!v || v.yes == null || !v.participants) return null;
   return (v.yes / v.participants * 100).toFixed(1) + "%";
 }
+function quorumRatio(v, q) {
+  if (typeof q !== "number" || !v || !v.participants) return null;
+  return (Math.round((v.participants / q * 100 + 1e-9) * 10) / 10).toFixed(1) + "%";
+}
 function statusOf(u, now) {
   if (u.vote) return "done";
   if (u.status === "추진") return "pending";
@@ -250,6 +254,7 @@ function cardHTML(u, key, now) {
     rows += row("결의 시각", u.voted || "-");
     rows += row("개의 정족수", quorumText(u.quorum), u.quorum == null || u.quorum === "미확인");
     rows += row("의결 참여", fmtNum(v.participants) || "확인 필요");
+    rows += row("정족수 대비 의결", quorumRatio(v, u.quorum) || "확인 필요", !quorumRatio(v, u.quorum));
     rows += row("찬성 / 반대 / 기권",
       v.yes == null ? "확인 필요" : `${v.yes} / ${v.no} / ${v.abstain}`,
       v.yes == null);
